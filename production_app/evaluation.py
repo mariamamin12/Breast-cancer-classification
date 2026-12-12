@@ -23,7 +23,7 @@ def evaluate_model(
         "recall": recall_score(y_test, predictions),
         "f1": f1_score(y_test, predictions),
     }
-    for name, value in metrics.items():
-        logger.info("%s: %.4f", name, value)
+
     logger.info("Confusion matrix: %s", confusion_matrix(y_test, predictions).tolist())
+
     return metrics

@@ -12,7 +12,9 @@ def load_data() -> tuple[pd.DataFrame, pd.Series]:
     dataset = load_breast_cancer(as_frame=True)
     X = dataset.data
     y = dataset.target
+
     logger.info("Loaded dataset with %d rows and %d features", X.shape[0], X.shape[1])
+
     return X, y
 
 
@@ -22,5 +24,7 @@ def split_data(
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=TEST_SIZE, random_state=RANDOM_SEED, stratify=y
     )
+
     logger.info("Split data into %d train and %d test rows", len(X_train), len(X_test))
+
     return X_train, X_test, y_train, y_test
