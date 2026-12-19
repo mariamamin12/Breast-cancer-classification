@@ -1,3 +1,4 @@
+import pickle
 from pathlib import Path
 
 import joblib
@@ -20,9 +21,28 @@ def save_model(pipeline: Pipeline) -> None:
 def load_model() -> Pipeline:
     path = Path(MODEL_PATH)
     if not path.exists():
-        logger.error("Model file not found at %s", path)
-        raise FileNotFoundError(f"No model at {path}. Run training first.")
-    pipeline = joblib.load(path)
+        logger.error("Model artifact is missing")
+        raise FileNotFoundError("Model artifact is unavailable")
+
+    try:
+        pipeline = joblib.load(path)
+    except (
+        OSError,
+        EOFError,
+        ImportError,
+        AttributeError,
+        TypeError,
+        ValueError,
+        KeyError,
+        pickle.UnpicklingError,
+    ) as exc:
+        logger.error("Model artifact could not be loaded")
+        raise RuntimeError("Model artifact is unavailable") from exc
+
+    if not isinstance(pipeline, Pipeline):
+        logger.error("Model artifact does not contain a sklearn pipeline")
+        raise TypeError("Model artifact is unavailable")
+
     logger.info("Model loaded from %s", path)
     return pipeline
 
@@ -31,7 +51,8 @@ def predict(pipeline: Pipeline, features: pd.DataFrame) -> list[int]:
     expected = list(pipeline.feature_names_in_)
     if list(features.columns) != expected:
         logger.error("Invalid prediction input columns")
-        raise ValueError(f"Input must have these columns: {expected}")
+        raise ValueError("Prediction input does not match model features")
+
     predictions = pipeline.predict(features).tolist()
     logger.info("Predictions made: %s", predictions)
     return predictions
